@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Çekiliş & Referans Takip</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0b0e;
+      --card: #141419;
+      --card-2: #1c1c24;
+      --border: rgba(212, 175, 55, 0.22);
+      --gold: #d4af37;
+      --gold-light: #f3d26b;
+      --text: #f5f5f7;
+      --muted: #9a9aa6;
+      --danger: #ff4d4f;
+      --success: #2ecc71;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: radial-gradient(circle at top, #1b1710 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: rgba(20, 20, 25, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--gold-light), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.3px;
+    }
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f39c12;
+    }
+    .dot.online { background: var(--success); box-shadow: 0 0 8px var(--success); }
+
+    .settings-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--gold-light);
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .settings-btn:active { transform: scale(0.94); }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .stat-box span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stat-box strong {
+      font-size: 1.4rem;
+      color: var(--gold-light);
+      font-weight: 800;
+    }
+
+    /* Card / Form */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      font-size: 0.98rem;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      background: #0f0f13;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus { border-color: var(--gold); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #111;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-primary:active { transform: scale(0.96); }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: rgba(255, 77, 79, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(255, 77, 79, 0.35);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Search */
+    .search-wrap { margin-bottom: 12px; }
+
+    /* Leaderboard List */
+    .list { display: flex; flex-direction: column; gap: 12px; }
+
+    .person-card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 14px;
+      transition: border-color 0.2s;
+    }
+    .person-card.top-1 {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(212,175,55,0.12) 0%, var(--card) 100%);
+    }
+    .person-card.top-2 { border-color: rgba(192,192,192,0.55); }
+    .person-card.top-3 { border-color: rgba(205,127,50,0.55); }
+
+    .person-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .rank-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .rank-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .top-1 .rank-badge { background: var(--gold); color: #111; border: none; }
+    .top-2 .rank-badge { background: #c0c0c0; color: #111; border: none; }
+    .top-3 .rank-badge { background: #cd7f32; color: #111; border: none; }
+
+    .person-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ref-count-pill {
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid var(--border);
+      color: var(--gold-light);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .add-ref-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .add-ref-row input {
+      padding: 9px 12px;
+      font-size: 0.88rem;
+    }
+    .add-ref-row button {
+      padding: 9px 14px;
+      font-size: 0.85rem;
+    }
+
+    .refs-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .ref-tag {
+      background: var(--card-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.8rem;
+      color: #ddd;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ref-tag button {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 16px;
+      font-size: 0.92rem;
+    }
+
+    /* Modal (Settings Gear) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #141419;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 620px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 {
+      color: var(--gold-light);
+      font-size: 1.05rem;
+    }
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .edit-item {
+      background: var(--card-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .edit-grid {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      gap: 8px;
+    }
+    .edit-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+      display: block;
+    }
+    .edit-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--gold);
+      color: #111;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 200;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Çekiliş Referans Paneli</h1>
+        <div class="status-dot">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Firebase bağlanıyor...</span>
+        </div>
+      </div>
+      <button class="settings-btn" id="openSettings" title="Ayarlar ve Düzenleme">⚙️</button>
+    </header>
+
+    <div class="stats">
+      <div class="stat-box">
+        <span>Toplam Katılımcı</span>
+        <strong id="totalParticipants">0</strong>
+      </div>
+      <div class="stat-box">
+        <span>Toplam Referans</span>
+        <strong id="totalRefs">0</strong>
+      </div>
+    </div>
+
+    <!-- Yeni Katılımcı Ekleme -->
+    <div class="card">
+      <h2>➕ Çekilişe Katılımcı Ekle</h2>
+      <div class="input-row">
+        <input type="text" id="newPersonName" placeholder="İsim Soyisim (Örn: Zeki Müren)" />
+        <button class="btn-primary" id="addPersonBtn">Ekle</button>
+      </div>
+    </div>
+
+    <!-- Arama -->
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="🔍 Katılımcı veya referans ismi ara..." />
+    </div>
+
+    <!-- Sıralama Listesi -->
+    <div class="list" id="participantsList">
+      <div class="empty">Veriler yükleniyor...</div>
+    </div>
+  </div>
+
+  <!-- Ayarlar Çarkı Modalı -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⚙️ Ayarlar — Sayı ve İsim Düzenleme</h3>
+        <button class="btn-secondary" id="closeSettings">Kapat</button>
+      </div>
+      <div class="modal-body" id="settingsList">
+        <!-- JS ile doldurulacak -->
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Kaydedildi!</div>
+
+  <!-- Firebase Modüler SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, onSnapshot,
+      doc, updateDoc, deleteDoc, serverTimestamp, arrayUnion, arrayRemove
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBTpuU0bJkVRSvVhIfsS_PdKS4EXEaOIvo",
+      authDomain: "kkkks-19886.firebaseapp.com",
+      projectId: "kkkks-19886",
+      storageBucket: "kkkks-19886.firebasestorage.app",
+      messagingSenderId: "814883864404",
+      appId: "1:814883864404:web:525ef4cd718a59673212c1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const colRef = collection(db, "katilimcilar");
+
+    let allPeople = [];
+
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const totalParticipantsEl = document.getElementById("totalParticipants");
+    const totalRefsEl = document.getElementById("totalRefs");
+    const participantsListEl = document.getElementById("participantsList");
+    const searchInput = document.getElementById("searchInput");
+    const newPersonNameInput = document.getElementById("newPersonName");
+    const addPersonBtn = document.getElementById("addPersonBtn");
+    const settingsModal = document.getElementById("settingsModal");
+    const settingsListEl = document.getElementById("settingsList");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 2000);
+    }
+
+    function escapeHtml(str = "") {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // Sayı hesaplama: manuel sayı varsa veya referans listesi uzunluğu
+    function getEffectiveCount(person) {
+      const refLen = Array.isArray(person.referrals) ? person.referrals.length : 0;
+      if (typeof person.manualCount === "number" && !Number.isNaN(person.manualCount)) {
+        return person.manualCount;
+      }
+      return refLen;
+    }
+
+    // Canlı Firebase Dinleyici
+    onSnapshot(colRef, (snapshot) => {
+      statusDot.classList.add("online");
+      statusText.textContent = "Canlı bağlantı aktif (eur3)";
+
+      allPeople = snapshot.docs.map(d => ({
+        id: d.id,
+        ...d.data(),
+        referrals: Array.isArray(d.data().referrals) ? d.data().referrals : []
+      }));
+
+      // En çok kişi getiren en üstte olacak şekilde sırala
+      allPeople.sort((a, b) => {
+        const diff = getEffectiveCount(b) - getEffectiveCount(a);
+        if (diff !== 0) return diff;
+        return (a.name || "").localeCompare(b.name || "", "tr");
+      });
+
+      updateStats();
+      renderList();
+      if (settingsModal.classList.contains("open")) {
+        renderSettings();
+      }
+    }, (err) => {
+      statusDot.classList.remove("online");
+      statusText.textContent = "Bağlantı hatası: Rules kontrol edin";
+      console.error(err);
+    });
+
+    function updateStats() {
+      totalParticipantsEl.textContent = allPeople.length;
+      const sum = allPeople.reduce((acc, p) => acc + getEffectiveCount(p), 0);
+      totalRefsEl.textContent = sum;
+    }
+
+    function renderList() {
+      const q = searchInput.value.trim().toLocaleLowerCase("tr");
+      const filtered = allPeople.filter(p => {
+        if (!q) return true;
+        const inName = (p.name || "").toLocaleLowerCase("tr").includes(q);
+        const inRefs = p.referrals.some(r => r.toLocaleLowerCase("tr").includes(q));
+        return inName || inRefs;
+      });
+
+      if (filtered.length === 0) {
+        participantsListEl.innerHTML = `<div class="empty">${q ? "Aramaya uygun kayıt bulunamadı." : "Henüz katılımcı eklenmedi. Yukarıdan ilk kişiyi ekleyin."}</div>`;
+        return;
+      }
+
+      participantsListEl.innerHTML = filtered.map((p) => {
+        const realRank = allPeople.findIndex(x => x.id === p.id) + 1;
+        const topClass = realRank === 1 ? "top-1" : realRank === 2 ? "top-2" : realRank === 3 ? "top-3" : "";
+        const count = getEffectiveCount(p);
+
+        const tagsHtml = p.referrals.map(refName => `
+          <span class="ref-tag">
+            ${escapeHtml(refName)}
+            <button data-action="remove-ref" data-id="${p.id}" data-ref="${escapeHtml(refName)}" title="Sil">×</button>
+          </span>
+        `).join("");
+
+        return `
+          <div class="person-card ${topClass}">
+            <div class="person-top">
+              <div class="rank-name">
+                <div class="rank-badge">${realRank}</div>
+                <div class="person-name">${escapeHtml(p.name)}</div>
+              </div>
+              <div class="ref-count-pill">${count} Referans</div>
+            </div>
+
+            <div class="add-ref-row">
+              <input type="text" id="refInput-${p.id}" placeholder="${escapeHtml(p.name)} aracılığıyla gelen kişinin ismi..." />
+              <button class="btn-primary" data-action="add-ref" data-id="${p.id}">+ Ekle</button>
+            </div>
+
+            ${tagsHtml ? `<div class="refs-tags">${tagsHtml}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Yeni Katılımcı Ekle
+    async function addParticipant() {
+      const name = newPersonNameInput.value.trim();
+      if (!name) return showToast("Lütfen isim soyisim yazın.");
+      newPersonNameInput.value = "";
+      try {
+        await addDoc(colRef, {
+          name,
+          referrals: [],
+          manualCount: 0,
+          createdAt: serverTimestamp()
+        });
+        showToast(`${name} eklendi!`);
+      } catch (e) {
+        console.error(e);
+        showToast("Hata oluştu, Rules ayarını kontrol et.");
+      }
+    }
+
+    addPersonBtn.addEventListener("click", addParticipant);
+    newPersonNameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addParticipant();
+    });
+
+    searchInput.addEventListener("input", renderList);
+
+    // Liste içi tıklamalar (Referans ekle / sil)
+    participantsListEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      const person = allPeople.find(p => p.id === id);
+      if (!person) return;
+
+      if (action === "add-ref") {
+        const input = document.getElementById(`refInput-${id}`);
+        const refName = (input?.value || "").trim();
+        if (!refName) return showToast("Referans ismini yazın.");
+        input.value = "";
+        const nextCount = getEffectiveCount(person) + 1;
+        await updateDoc(doc(db, "katilimcilar", id), {
+          referrals: arrayUnion(refName),
+          manualCount: nextCount
+        });
+        showToast("Referans eklendi!");
+      }
+
+      if (action === "remove-ref") {
+        const refName = btn.dataset.ref;
+        const nextCount = Math.max(0, getEffectiveCount(person) - 1);
+        await updateDoc(doc(db, "katilimcilar", id), {
+          referrals: arrayRemove(refName),
+          manualCount: nextCount
+        });
+        showToast("Referans silindi.");
+      }
+    });
+
+    // Ayarlar Modalı
+    function renderSettings() {
+      if (allPeople.length === 0) {
+        settingsListEl.innerHTML = `<div class="empty">Düzenlenecek katılımcı yok.</div>`;
+        return;
+      }
+
+      settingsListEl.innerHTML = allPeople.map(p => {
+        const count = getEffectiveCount(p);
+        const refsText = p.referrals.join(", ");
+        return `
+          <div class="edit-item">
+            <div class="edit-grid">
+              <div>
+                <span class="edit-label">İsim Soyisim</span>
+                <input type="text" id="editName-${p.id}" value="${escapeHtml(p.name)}" />
+              </div>
+              <div>
+                <span class="edit-label">Kişi Sayısı</span>
+                <input type="number" min="0" id="editCount-${p.id}" value="${count}" />
+              </div>
+            </div>
+            <div>
+              <span class="edit-label">Getirdiği Kişiler (virgülle ayırarak düzenle)</span>
+              <textarea rows="2" id="editRefs-${p.id}">${escapeHtml(refsText)}</textarea>
+            </div>
+            <div class="edit-actions">
+              <button class="btn-danger" data-settings="delete" data-id="${p.id}">Sil</button>
+              <button class="btn-primary" data-settings="save" data-id="${p.id}">Kaydet</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("openSettings").addEventListener("click", () => {
+      renderSettings();
+      settingsModal.classList.add("open");
+    });
+
+    document.getElementById("closeSettings").addEventListener("click", () => {
+      settingsModal.classList.remove("open");
+    });
+
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) settingsModal.classList.remove("open");
+    });
+
+    settingsListEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-settings]");
+      if (!btn) return;
+      const action = btn.dataset.settings;
+      const id = btn.dataset.id;
+
+      if (action === "save") {
+        const name = document.getElementById(`editName-${id}`).value.trim();
+        const countVal = parseInt(document.getElementById(`editCount-${id}`).value, 10);
+        const refsRaw = document.getElementById(`editRefs-${id}`).value;
+        const referrals = refsRaw.split(",").map(s => s.trim()).filter(Boolean);
+
+        if (!name) return showToast("İsim boş olamaz.");
+        await updateDoc(doc(db, "katilimcilar", id), {
+          name,
+          referrals,
+          manualCount: Number.isNaN(countVal) ? referrals.length : Math.max(0, countVal)
+        });
+        showToast("Değişiklikler kaydedildi!");
+      }
+
+      if (action === "delete") {
+        if (confirm("Bu katılımcıyı tamamen silmek istediğine emin misin?")) {
+          await deleteDoc(doc(db, "katilimcilar", id));
+          showToast("Katılımcı silindi.");
+        }
+      }
+    });
+  </script>
+</body>
+</html>
